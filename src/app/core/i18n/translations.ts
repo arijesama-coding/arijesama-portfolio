@@ -1,8 +1,10 @@
+import { Lang } from '../../shared/models/portfolio.models';
+
 /**
  * Flat-key translation dictionaries.
  * FR is the default language of the application.
  */
-export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
+export const TRANSLATIONS: Record<Lang, Record<string, string>> = {
   fr: {
     /* ---------- Navbar ---------- */
     'nav.home': 'Accueil',
@@ -12,25 +14,23 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'nav.experience': 'Expérience',
     'nav.contact': 'Contact',
     'nav.hire': 'Me recruter',
-    'nav.subtitle': 'Développeur Backend & Mobile',
+    'nav.subtitle': 'Développeur Fullstack',
     'nav.menu': 'Ouvrir le menu',
 
     /* ---------- Controls ---------- */
     'theme.toLight': 'Passer en mode clair',
     'theme.toDark': 'Passer en mode sombre',
-    'lang.switchToEn': 'Switch to English',
-    'lang.switchToFr': 'Passer en français',
 
     /* ---------- Loader ---------- */
     'loader.sub': 'Initialisation de l’expérience numérique...',
 
     /* ---------- Hero ---------- */
-    'hero.eyebrow': 'Mobile React Native / Flutter / Go / Spring Boot',
-    'hero.tagline1': 'Je livre des applications mobiles qui fonctionnent.',
+    'hero.eyebrow': 'Fullstack Java /  Angular',
+    'hero.tagline1': 'Je livre des systèmes qui fonctionnent.',
     'hero.tagline2': 'Pas seulement des fonctionnalités de démo.',
-    'hero.title1': 'Des alertes en 3 secondes.',
-    'hero.title2': 'Une app qui reste fluide.',
-    'hero.title3': 'Même hors ligne.',
+    'hero.title1': 'Un backend qui tient.',
+    'hero.title2': 'Un frontend qui respire.',
+    'hero.title3': 'Un déploiement sans panique.',
     'hero.work': 'Voir les projets',
     'hero.resume': 'Voir le CV',
     'hero.resume.link': 'CV_ARIJESA_FR.pdf',
@@ -41,33 +41,24 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'about.lead': 'Là où la technologie devient une solution, ',
     'about.leadAccent': 'pas une complication.',
     'about.copy':
-      'Je construis des applications mobiles complètes — React Native, Flutter et natif Android/iOS côté mobile, Go, Java Spring Boot et Python côté backend, avec du temps réel, des notifications push et un mode hors-ligne qui reste fiable. Je me soucie de la performance, des tests et du cycle complet, parce que livrer n’est que la moitié du travail. L’autre moitié, c’est faire en sorte que ça reste livré.',
-    'about.tag1.label': 'Mobile par conception',
-    'about.tag1.sub': 'React Native + Flutter + natif',
+      'Je construis des applications complètes — Java côté backend, Angular côté frontend, avec des données qui restent fiables et des conteneurs identiques en staging et en production. Je me soucie de l’architecture et du cycle complet, parce que livrer n’est que la moitié du travail. L’autre moitié, c’est faire en sorte que ça reste livré.',
+    'about.tag1.label': 'Fullstack par conception',
+    'about.tag1.sub': 'Java  + Angular',
     'about.tag2.label': 'Pensée de bout en bout',
-    'about.tag2.sub': 'Maquette → Store',
-    'about.tag3.label': 'Des apps qui tiennent la charge',
-    'about.tag3.sub': 'Sans crash',
+    'about.tag2.sub': 'Ticket → Production',
+    'about.tag3.label': 'Des systèmes qui montent en charge',
+    'about.tag3.sub': 'Sans drame',
     'about.tag4.label': 'Mon futur compte',
     'about.tag4.sub': 'Le code propre est une assurance-vie',
 
     /* ---------- Stack ---------- */
     'stack.eyebrow': 'La stack technique',
     'stack.title':
-      'Les outils avec lesquels je transforme des besoins terrain en applications mobiles prêtes pour la production.',
-    'cat.language': 'Langage',
-    'cat.backend': 'Backend',
-    'cat.frontend': 'Frontend',
-    'cat.mobile': 'Mobile',
-    'cat.database': 'Base de données',
-    'cat.cache': 'Cache',
-    'cat.devops': 'DevOps',
-    'cat.streaming': 'Streaming',
-    'cat.tooling': 'Outillage',
+      'Les outils avec lesquels je transforme des idées en systèmes prêts pour la production.',
 
     /* ---------- Projects ---------- */
     'projects.eyebrow': 'Réalisations sélectionnées',
-    'projects.title': 'Une vitrine des applications que j’ai conçues.',
+    'projects.title': 'Une vitrine des systèmes que j’ai conçus.',
     'projects.visitWebsite': 'Visiter le site',
     'projects.private': 'Projet privé',
     'projects.privateHint': 'Projet privé — étude de cas indisponible',
@@ -85,13 +76,13 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
 
     /* ---------- Experience ---------- */
     'exp.eyebrow': 'Expérience d’ingénierie',
-    'exp.title': 'Une chronologie d’applications bâties pour tenir la charge.',
+    'exp.title': 'Une chronologie de systèmes bâtis pour monter en charge.',
 
     /* ---------- Showroom ---------- */
     'showroom.eyebrow': 'Le showroom numérique',
-    'showroom.title': 'De vraies applications. De vraies contraintes. De vrais utilisateurs.',
+    'showroom.title': 'De vrais systèmes. De vraies contraintes. Une vraie production.',
     'showroom.desc':
-      'Chaque projet ici a été conçu pour survivre au contact d’utilisateurs réels, de réseaux instables et de vraies mises en production sur les stores.',
+      'Chaque projet ici a été conçu pour survivre au contact d’utilisateurs réels, de données réelles et de vrais déploiements un vendredi soir.',
 
     /* ---------- Why ---------- */
     'why.eyebrow': 'Pourquoi travailler avec moi',
@@ -106,7 +97,7 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'contact.eyebrow': 'Contact',
     'contact.title': 'Discutons.',
     'contact.desc':
-      'Application mobile, audit technique, ou un système temps réel qui doit grandir sans casser. Dites-moi ce que vous avez entre les mains.',
+      'Produit complet, audit technique, ou un système qui doit grandir sans casser. Dites-moi ce que vous avez entre les mains.',
     'contact.remote': 'Disponible en télétravail partout dans le monde ou en présentiel à Madagascar',
     'contact.name': 'Votre nom',
     'contact.email': 'Votre E-mail',
@@ -116,14 +107,16 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'contact.bookingCta': 'Prendre rendez-vous',
     'contact.message': 'Message',
     'contact.send': 'Envoyer le message',
-    'contact.statusEmpty': 'Merci de renseigner votre nom, votre e-mail et votre message.',
-    'contact.statusOpening': 'Ouverture de votre client e-mail pour envoyer ce message…',
+    'contact.statusEmpty': 'Merci d’indiquer votre nom (2 caractères min.), un e-mail valide et un message d’au moins 20 caractères.',
+    'contact.statusOpening': 'Envoi de votre message…',
     'contact.subjectPrefix': 'Demande de projet de ',
     'contact.statusSent': 'Message envoyé avec succès.',
+    'contact.sending': 'Envoi…',
+    'contact.error': 'L’envoi a échoué. Veuillez réessayer.',
     'contact.closeNotification': 'Fermer la notification',
 
     /* ---------- Footer ---------- */
-    'footer.tagline': 'Construire des expériences mobiles avec technologie et précision.',
+    'footer.tagline': 'Construire des expériences numériques avec technologie et précision.',
     'footer.navTitle': 'Navigation',
     'footer.connectTitle': 'Réseaux',
     'footer.rights': '© 2026 arijesama.dev — Tous droits réservés.',
@@ -139,25 +132,23 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'nav.experience': 'Experience',
     'nav.contact': 'Contact',
     'nav.hire': 'Hire me now',
-    'nav.subtitle': 'Backend & Mobile Developer',
+    'nav.subtitle': 'Fullstack Developer',
     'nav.menu': 'Open menu',
 
     /* ---------- Controls ---------- */
     'theme.toLight': 'Switch to light mode',
     'theme.toDark': 'Switch to dark mode',
-    'lang.switchToEn': 'Switch to English',
-    'lang.switchToFr': 'Passer en français',
 
     /* ---------- Loader ---------- */
     'loader.sub': 'Initializing digital experience...',
 
     /* ---------- Hero ---------- */
-    'hero.eyebrow': 'Mobile React Native / Flutter / Go / Spring Boot',
-    'hero.tagline1': 'I ship mobile apps that work.',
+    'hero.eyebrow': 'Fullstack Java / Angular',
+    'hero.tagline1': 'I ship systems that work.',
     'hero.tagline2': 'Not just features that demo well.',
-    'hero.title1': 'Alerts in 3 seconds.',
-    'hero.title2': 'An app that stays smooth.',
-    'hero.title3': 'Even offline.',
+    'hero.title1': 'Backend that holds.',
+    'hero.title2': 'Frontend that breathes.',
+    'hero.title3': 'Deployment that doesn’t panic.',
     'hero.work': 'See the work',
     'hero.resume': 'View Resume',
     'hero.resume.link': 'CV_ARIJESA_EN.pdf',
@@ -168,32 +159,23 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'about.lead': 'Where technology becomes a solution, ',
     'about.leadAccent': 'not a complication.',
     'about.copy':
-      'I build complete mobile applications — React Native, Flutter and native Android/iOS on the mobile side, Go, Java Spring Boot and Python on the backend, with real-time updates, push notifications and an offline mode that stays reliable. I care about performance, testing and the full cycle because shipping is only half the job. The other half is making sure it stays shipped.',
-    'about.tag1.label': 'Mobile by design',
-    'about.tag1.sub': 'React Native + Flutter + native',
+      'I build full applications — Java on the backend, Angular on the frontend, with data that stays reliable and containers that behave the same in staging and production. I care about architecture and the full cycle because shipping is only half the job. The other half is making sure it stays shipped.',
+    'about.tag1.label': 'Fullstack by design',
+    'about.tag1.sub': 'Java + Angular',
     'about.tag2.label': 'End-to-end thinking',
-    'about.tag2.sub': 'Mockup → Store',
-    'about.tag3.label': 'Apps that hold up',
-    'about.tag3.sub': 'Without crashes',
+    'about.tag2.sub': 'Ticket → Production',
+    'about.tag3.label': 'Systems that scale',
+    'about.tag3.sub': 'Without drama',
     'about.tag4.label': 'Future me matters',
     'about.tag4.sub': 'Clean code is self-defense',
 
     /* ---------- Stack ---------- */
     'stack.eyebrow': 'The Technology Stack',
-    'stack.title': 'Tools I use to turn field needs into production-ready mobile apps.',
-    'cat.language': 'Language',
-    'cat.backend': 'Backend',
-    'cat.frontend': 'Frontend',
-    'cat.mobile': 'Mobile',
-    'cat.database': 'Database',
-    'cat.cache': 'Cache',
-    'cat.devops': 'DevOps',
-    'cat.streaming': 'Streaming',
-    'cat.tooling': 'Tooling',
+    'stack.title': 'Tools I use to turn ideas into production-ready systems.',
 
     /* ---------- Projects ---------- */
     'projects.eyebrow': 'Selected Work',
-    'projects.title': 'A showroom of apps I’ve engineered.',
+    'projects.title': 'A showroom of systems I’ve engineered.',
     'projects.visitWebsite': 'Visit Website',
     'projects.private': 'Private Project',
     'projects.privateHint': 'Private project — case study unavailable',
@@ -211,13 +193,13 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
 
     /* ---------- Experience ---------- */
     'exp.eyebrow': 'Engineering Experience',
-    'exp.title': 'A timeline of building apps that hold up.',
+    'exp.title': 'A timeline of building things that scale.',
 
     /* ---------- Showroom ---------- */
     'showroom.eyebrow': 'The Digital Showroom',
-    'showroom.title': 'Real apps. Real constraints. Real users.',
+    'showroom.title': 'Real systems. Real constraints. Real production.',
     'showroom.desc':
-      'Every project here was built to survive contact with actual users, unstable networks, and actual store releases.',
+      'Every project here was built to survive contact with actual users, actual data, and actual Friday deploys.',
 
     /* ---------- Why ---------- */
     'why.eyebrow': 'Why Work With Me',
@@ -232,7 +214,7 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'contact.eyebrow': 'Contact',
     'contact.title': 'Let’s talk.',
     'contact.desc':
-      'Mobile app, technical audit, or a real-time system that needs to grow without breaking. Tell me what you’re dealing with.',
+      'Full product build, technical audit, or a system that needs to grow without breaking. Tell me what you’re dealing with.',
     'contact.remote': 'Available worldwide remotely or on-site in Madagascar',
     'contact.name': 'Your Name',
     'contact.email': 'Your Email',
@@ -242,14 +224,16 @@ export const TRANSLATIONS: Record<'fr' | 'en', Record<string, string>> = {
     'contact.bookingTitle': 'Let’s Talk About Your Next Opportunity',
     'contact.bookingDesc': 'A 30-minute conversation to discuss your needs, my experience, and how I could contribute to your team.',
     'contact.bookingCta': 'Book a Meeting',
-    'contact.statusEmpty': 'Please fill in your name, email and message.',
-    'contact.statusOpening': 'Opening your email client to send this message…',
+    'contact.statusEmpty': 'Please enter your name (2+ characters), a valid email and a message of at least 20 characters.',
+    'contact.statusOpening': 'Sending your message…',
     'contact.subjectPrefix': 'Project inquiry from ',
     'contact.statusSent': 'Message sent successfully.',
+    'contact.sending': 'Sending…',
+    'contact.error': 'Sending failed. Please try again.',
     'contact.closeNotification': 'Close notification',
 
     /* ---------- Footer ---------- */
-    'footer.tagline': 'Building mobile experiences with technology and precision.',
+    'footer.tagline': 'Building digital experiences with technology and precision.',
     'footer.navTitle': 'Navigation',
     'footer.connectTitle': 'Connect',
     'footer.rights': '© 2026 arijesama.dev — All rights reserved.',

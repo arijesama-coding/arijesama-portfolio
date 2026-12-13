@@ -1,14 +1,20 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { ThemeService } from '../../core/services/theme.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { LogoComponent } from '../../shared/logo/logo.component';
+import { NAV_LINKS } from '../../data/links.data';
+import { lockScroll } from '../../core/utils/dom';
+import { Lang } from '../../shared/models/portfolio.models';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
+  imports: [LogoComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
-export class NavbarComponent implements OnInit, OnDestroy {
+export class NavbarComponent implements OnDestroy {
+  readonly links = NAV_LINKS;
   menuOpen = false;
   readonly spinning = signal(false);
   private spinTimer?: ReturnType<typeof setTimeout>;
@@ -19,13 +25,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
   ) {}
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
-    document.body.style.overflow = this.menuOpen ? 'hidden' : '';
+    this.setMenu(!this.menuOpen);
   }
 
   closeMenu(): void {
-    this.menuOpen = false;
-    document.body.style.overflow = '';
+    this.setMenu(false);
   }
 
   toggleTheme(): void {
@@ -33,7 +37,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.spinLogo();
   }
 
-  setLang(lang: 'fr' | 'en'): void {
+  setLang(lang: Lang): void {
     if (this.i18n.lang() === lang) return;
     this.i18n.set(lang);
     this.spinLogo();
@@ -46,9 +50,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.spinTimer = setTimeout(() => this.spinning.set(false), 950);
   }
 
-  ngOnInit(): void {}
   ngOnDestroy(): void {
-    document.body.style.overflow = '';
+    lockScroll(false);
     clearTimeout(this.spinTimer);
+  }
+
+  private setMenu(open: boolean): void {
+    this.menuOpen = open;
+    lockScroll(open);
   }
 }

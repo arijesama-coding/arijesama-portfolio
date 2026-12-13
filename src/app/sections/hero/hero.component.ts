@@ -20,9 +20,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     // Keep the 3D hero scene colors in sync with the active theme.
     effect(() => {
       const dark = this.themeService.isDark();
-      if (this.three.isInitialized()) {
-        this.three.applyTheme(dark);
-      }
+      this.three.applyTheme(dark); // no-op until the scene exists
     });
   }
 
@@ -35,6 +33,6 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.three.ngOnDestroy();
+    this.three.destroy();
   }
 }

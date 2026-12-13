@@ -1,45 +1,38 @@
 # arijesama.dev — Angular Portfolio
 
-Exact visual and behavioral reproduction of the original single-page portfolio, migrated to **Angular 19 (standalone components)**.
+Single-page portfolio built with **Angular 19 (standalone components)**, FR/EN, light and dark themes.
 
-## Preserved technologies
+## Technologies
 
-- **Three.js r128** — full "Digital Core" hero scene (extruded logo, rings, orbiters, particles, mouse parallax)
-- **GSAP 3.12.5 + ScrollTrigger** — every reveal, parallax, counter, timeline fill, hover 3D tilt, magnetic buttons, loader
-- **Lucide icons**
-- **All CSS** (variables, media queries, animations) copied 1:1
-- **Mailto contact form** (no backend added)
+- Three.js r128 (hero scene), GSAP + ScrollTrigger (animations)
+- Lucide icons (bundled), Font Awesome, Devicon 2.17.0 (CDN)
+- EmailJS for the contact form (no backend)
 
 ## Architecture
 
 ```
 src/app/
-├── core/services/     ThreeScene, ScrollAnimations, Cursor, Loader
-├── layout/            Loader, Navbar (+ mobile menu), Footer
-├── sections/          Hero, About, Stack, Featured, Projects, Experience,
-│                      Stats, Showroom, Why, Services, Testimonial, CTA, Contact
-├── data/              Typed arrays (STACK, PROJECTS, …)
-└── shared/models/     TypeScript interfaces
+├── core/        services, three (scene objects), animations, i18n, utils
+├── layout/      Loader, Navbar, Footer
+├── sections/    one folder per page section
+├── shared/      models, logo, dialog focus directive
+└── data/        typed content (projects, stack, links…)
 ```
 
-## Run
+`featured-project`, `services` and `cta` are kept but not displayed. To enable one,
+import it in `app.component.ts` and add its tag in `app.component.html`.
+
+## Run and build
 
 ```bash
-npm install
-npm start
-# → http://localhost:4200
+npm ci
+npm start        # http://localhost:4200
+npm run build    # needs internet access (Google Fonts are inlined)
 ```
 
-## Build
+No automated tests are set up yet.
 
-```bash
-npm run build
-```
+## EmailJS
 
-## Fidelity notes
-
-- All GSAP durations, easings, starts/ends, scrubs, staggers are identical to the original.
-- Three.js materials, lights, geometry and animation loop are ported without numeric changes.
-- Responsive breakpoints (1024 / 900 / 600) unchanged.
-- `NgZone.runOutsideAngular` keeps the rAF loop off Angular change detection.
-- `ngOnDestroy` disposes Three.js resources and kills ScrollTriggers.
+The IDs in `src/environments/environment.ts` are public by design. Restrict the allowed
+domains in the EmailJS dashboard to limit abuse.

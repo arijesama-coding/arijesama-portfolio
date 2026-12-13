@@ -38,7 +38,7 @@
           <p class="p-desc">{{ i18n.pick(p.desc) }}</p>
 
           <!-- Première image affichée par défaut sur la card (desktop) -->
-          @if (hasImages(p)) {
+          @if (p.images.length) {
             <button
               type="button"
               class="p-image-single p-image-clickable"
@@ -90,16 +90,16 @@
               </div>
             }
 
-            <div class="p-meta-right">
-              @if (p.year) {
-                <span class="p-year">{{ p.year }}</span>
-              }
+<!--            <div class="p-meta-right">-->
+<!--              @if (p.year) {-->
+<!--                <span class="p-year">{{ p.year }}</span>-->
+<!--              }-->
               <!--              <div class="p-tech">-->
               <!--                @for (t of p.tech; track t) {-->
               <!--                  <span>{{ t }}</span>-->
               <!--                }-->
               <!--              </div>-->
-            </div>
+<!--            </div>-->
           </div>
 
           <!-- Accès au détail complet du projet : Impact → Objective → Features → Role -->
@@ -124,6 +124,10 @@
   <div class="project-gallery-backdrop" (click)="closeGallery()">
     <div
       class="project-gallery"
+      appDialogFocus
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="project.title"
       (click)="$event.stopPropagation()"
       (touchstart)="onTouchStart($event)"
       (touchmove)="onTouchMove($event)"
@@ -139,7 +143,7 @@
       </button>
 
       <div class="project-gallery__carousel">
-        @if (getProjectImages(project); as images) {
+        @if (project.images; as images) {
           <div
             class="project-gallery__track"
             [style.transform]="'translateX(-' + (activeImageIndex() * 100) + '%)'"
@@ -186,7 +190,7 @@
 
       <div class="project-gallery__caption">
         <h3>{{ project.title }}</h3>
-        <p>{{ activeImageIndex() + 1 }} / {{ getProjectImages(project).length }}</p>
+        <p>{{ activeImageIndex() + 1 }} / {{ project.images.length }}</p>
       </div>
     </div>
   </div>
@@ -195,7 +199,7 @@
 <!-- Panneau de détails du projet : Impact → Objective → Features → Role -->
 @if (selectedDetailsProject(); as project) {
   <div class="project-details-backdrop" (click)="closeDetails()">
-    <div class="project-details" (click)="$event.stopPropagation()">
+    <div class="project-details" appDialogFocus role="dialog" aria-modal="true" [attr.aria-label]="project.title" (click)="$event.stopPropagation()">
       <button
         type="button"
         class="project-details__close"
@@ -242,11 +246,11 @@
         }
       </div>
 
-      @if (project.year) {
-        <div class="project-details__footer">
-          <span class="p-year">{{ project.year }}</span>
-        </div>
-      }
+<!--      @if (project.year) {-->
+<!--        <div class="project-details__footer">-->
+<!--          <span class="p-year">{{ project.year }}</span>-->
+<!--        </div>-->
+<!--      }-->
     </div>
   </div>
 }

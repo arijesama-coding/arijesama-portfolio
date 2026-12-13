@@ -9,6 +9,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { DialogFocusDirective } from '../../shared/a11y/dialog-focus.directive';
+import { lockScroll } from '../../core/utils/dom';
 import { PROJECTS } from '../../data/projects.data';
 import { ProjectItem } from '../../shared/models/portfolio.models';
 import { I18nService } from '../../core/services/i18n.service';
@@ -20,6 +22,7 @@ gsap.registerPlugin(ScrollTrigger);
 @Component({
   selector: 'app-projects',
   standalone: true,
+  imports: [DialogFocusDirective],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss'
 })
@@ -44,11 +47,6 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
   private touchStartX = 0;
   private touchDeltaX = 0;
 
-  /** True si le projet a au moins une image */
-  protected hasImages(p: ProjectItem): boolean {
-    return Array.isArray(p.images) && p.images.length > 0 && !!p.images[0];
-  }
-
   /**
    * True si le lien vers le case study est réellement exploitable
    * (non vide, non `#`, non undefined). Sinon le projet est considéré
@@ -57,14 +55,6 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
   protected hasValidLink(p: ProjectItem): boolean {
     const link = p.link?.trim();
     return !!link && link !== '#';
-  }
-
-  /**
-   * Retourne les images du projet dans l'ordre défini dans les données.
-   * Ne mélange jamais les images d'autres projets.
-   */
-  protected getProjectImages(p: ProjectItem): string[] {
-    return Array.isArray(p.images) ? p.images.filter(Boolean) : [];
   }
 
   /**
@@ -79,49 +69,46 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
   /** Ouvre la galerie d'images du projet (première image = index 0) */
   protected openGallery(project: ProjectItem, event?: Event): void {
     event?.stopPropagation();
-    const images = this.getProjectImages(project);
-    if (!images.length) return;
+    if (!project.images.length) return;
     this.selectedProject.set(project);
     this.activeImageIndex.set(0);
-    document.body.style.overflow = 'hidden';
+    lockScroll(true);
   }
 
   protected closeGallery(): void {
     this.selectedProject.set(null);
     this.activeImageIndex.set(0);
-    document.body.style.overflow = '';
+    lockScroll(false);
   }
 
   protected nextImage(): void {
-    const project = this.selectedProject();
-    if (!project) return;
-    const images = this.getProjectImages(project);
-    if (!images.length) return;
-    this.activeImageIndex.update((i) => (i + 1) % images.length);
+    this.stepImage(1);
   }
 
   protected prevImage(): void {
-    const project = this.selectedProject();
-    if (!project) return;
-    const images = this.getProjectImages(project);
-    if (!images.length) return;
-    this.activeImageIndex.update((i) => (i - 1 + images.length) % images.length);
+    this.stepImage(-1);
   }
 
   protected goToImage(index: number): void {
     this.activeImageIndex.set(index);
   }
 
+  private stepImage(step: 1 | -1): void {
+    const total = this.selectedProject()?.images.length;
+    if (!total) return;
+    this.activeImageIndex.update((i) => (i + step + total) % total);
+  }
+
   /** Ouvre le panneau de détails (Impact → Objective → Features → Role). */
   protected openDetails(project: ProjectItem, event?: Event): void {
     event?.stopPropagation();
     this.selectedDetailsProject.set(project);
-    document.body.style.overflow = 'hidden';
+    lockScroll(true);
   }
 
   protected closeDetails(): void {
     this.selectedDetailsProject.set(null);
-    document.body.style.overflow = '';
+    lockScroll(false);
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -202,6 +189,6 @@ export class ProjectsComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.mm.revert();
-    document.body.style.overflow = '';
+    lockScroll(false);
   }
 }

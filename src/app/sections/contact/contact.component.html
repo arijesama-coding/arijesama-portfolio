@@ -11,44 +11,47 @@
         <a href="#"><i data-lucide="map-pin"></i> {{ i18n.t('contact.remote') }}</a>
       </div>
       <div class="social-row" data-reveal>
-        <a href="https://github.com/arijesama-coding/" aria-label="GitHub"><i class="fab fa-github"></i></a>
-        <a href="https://www.linkedin.com/in/manampiniaina-arijesa-577964386/" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-        <a href="https://www.facebook.com/share/1C5WBrPLA6/" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        @for (social of socials; track social.label) {
+          <a [href]="social.href" [attr.aria-label]="social.label"><i class="fab" [class]="social.icon"></i></a>
+        }
       </div>
     </div>
     <form id="contact-form" data-reveal novalidate (submit)="onSubmit($event)">
-      <div class="form-field">
+      <div class="form-field" [class.filled]="name.length > 0">
         <input type="text" id="f-name" name="name" required autocomplete="off"
-               [(ngModel)]="name" (input)="onInput($any($event.target))">
+               [(ngModel)]="name">
         <label for="f-name">{{ i18n.t('contact.name') }}</label>
         <div class="field-line"></div>
       </div>
-      <div class="form-field">
+      <div class="form-field" [class.filled]="email.length > 0">
         <input type="email" id="f-email" name="email" required autocomplete="off"
-               [(ngModel)]="email" (input)="onInput($any($event.target))">
+               [(ngModel)]="email">
         <label for="f-email">{{ i18n.t('contact.email') }}</label>
         <div class="field-line"></div>
       </div>
-      <div class="form-field">
+      <div class="form-field" [class.filled]="project.length > 0">
         <input type="text" id="f-project" name="project" autocomplete="off"
-               [(ngModel)]="project" (input)="onInput($any($event.target))">
+               [(ngModel)]="project">
         <label for="f-project">{{ i18n.t('contact.project') }}</label>
         <div class="field-line"></div>
       </div>
-      <div class="form-field">
+      <div class="form-field" [class.filled]="message.length > 0">
         <textarea id="f-message" name="message" required
-                  [(ngModel)]="message" (input)="onInput($any($event.target))"></textarea>
+                  [(ngModel)]="message"></textarea>
         <label for="f-message">{{ i18n.t('contact.message') }}</label>
         <div class="field-line"></div>
       </div>
       <button type="submit" class="btn btn-primary" [disabled]="isLoading">
-        <span *ngIf="!isLoading">{{ i18n.t('contact.send') }}</span>
-        <span *ngIf="isLoading" class="btn-loading">
-          <i class="fa-solid fa-spinner fa-spin"></i>
-          {{ i18n.t('contact.sending') }}
-        </span>
+        @if (isLoading) {
+          <span class="btn-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            {{ i18n.t('contact.sending') }}
+          </span>
+        } @else {
+          <span>{{ i18n.t('contact.send') }}</span>
+        }
       </button>
-      <div id="form-status" [class.error]="sendError">{{ status }}</div>
+      <div id="form-status" [class.error]="hasError" role="status">{{ statusKey ? i18n.t(statusKey) : '' }}</div>
     </form>
     <div class="booking-cta" data-reveal>
       <div class="booking-cta-icon"><i data-lucide="calendar-check"></i></div>
@@ -65,11 +68,13 @@
     </div>
   </div>
 
-  <div class="contact-notification" *ngIf="notification" [class.success]="notification.type === 'success'" [class.error]="notification.type === 'error'">
-    <i class="fa-solid" [class.fa-circle-check]="notification.type === 'success'" [class.fa-circle-exclamation]="notification.type === 'error'"></i>
-    <span>{{ notification.message }}</span>
-    <button type="button" class="contact-notification-close" (click)="dismissNotification()" [attr.aria-label]="i18n.t('contact.closeNotification')">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-  </div>
+  @if (notification) {
+    <div class="contact-notification" [class]="notification.type" role="alert">
+      <i class="fa-solid" [class]="notification.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+      <span>{{ i18n.t(notification.key) }}</span>
+      <button type="button" class="contact-notification-close" (click)="dismissNotification()" [attr.aria-label]="i18n.t('contact.closeNotification')">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  }
 </section>

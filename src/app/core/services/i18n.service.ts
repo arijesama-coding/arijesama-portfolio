@@ -1,13 +1,14 @@
 import { Injectable, signal } from '@angular/core';
 import { Lang, LocalizedText } from '../../shared/models/portfolio.models';
 import { TRANSLATIONS } from '../i18n/translations';
+import { readPreference, savePreference } from '../utils/storage';
 
 const STORAGE_KEY = 'lang';
 const DEFAULT_LANG: Lang = 'fr';
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
-  readonly lang = signal<Lang>(this.restore());
+  readonly lang = signal<Lang>(readPreference<Lang>(STORAGE_KEY, ['fr', 'en'], DEFAULT_LANG));
 
   constructor() {
     document.documentElement.setAttribute('lang', this.lang());
@@ -16,11 +17,7 @@ export class I18nService {
   set(lang: Lang): void {
     this.lang.set(lang);
     document.documentElement.setAttribute('lang', lang);
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      /* storage unavailable */
-    }
+    savePreference(STORAGE_KEY, lang);
   }
 
   toggle(): void {
@@ -36,15 +33,5 @@ export class I18nService {
   /** Pick the active language out of a localized data value. */
   pick(text: LocalizedText): string {
     return text[this.lang()];
-  }
-
-  private restore(): Lang {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === 'fr' || stored === 'en') return stored;
-    } catch {
-      /* storage unavailable */
-    }
-    return DEFAULT_LANG;
   }
 }

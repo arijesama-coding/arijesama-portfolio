@@ -1,128 +1,98 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import emailjs from '@emailjs/browser';
 
 import { I18nService } from '../../core/services/i18n.service';
 import { environments } from '../../../environments/environment';
-
-const EMAILJS_SERVICE_ID = environments.EMAILJS_SERVICE_ID;
-const EMAILJS_TEMPLATE_ID = environments.EMAILJS_TEMPLATE_ID;
-const EMAILJS_PUBLIC_KEY = environments.EMAILJS_PUBLIC_KEY;
+import { SOCIAL_LINKS } from '../../data/links.data';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_NAME_LENGTH = 2;
+const MIN_MESSAGE_LENGTH = 20;
+const NOTIFICATION_MS = 5000;
+
+type NotificationType = 'success' | 'error';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss'
 })
-export class ContactComponent {
+export class ContactComponent implements OnDestroy {
+  readonly socials = SOCIAL_LINKS;
+
   name = '';
   email = '';
   project = '';
   message = '';
-  status = '';
 
   isLoading = false;
-  isSubmitted = false;
-  sendError: string | null = null;
+  hasError = false;
+  /** Translation keys, so that messages follow the active language. */
+  statusKey = '';
+  notification: { type: NotificationType; key: string } | null = null;
+  private notificationTimeout?: ReturnType<typeof setTimeout>;
 
-  notification: { type: 'success' | 'error'; message: string } | null = null;
-  private notificationTimeout: ReturnType<typeof setTimeout> | null = null;
+  constructor(public i18n: I18nService) {}
 
-  constructor(public i18n: I18nService) {
-    emailjs.init(EMAILJS_PUBLIC_KEY);
-  }
-
-  onInput(field: HTMLInputElement | HTMLTextAreaElement): void {
-    const parent = field.closest('.form-field');
-    if (parent) {
-      parent.classList.toggle('filled', field.value.length > 0);
-    }
-  }
-
-  async onSubmit(e: Event): Promise<void> {
-    e.preventDefault();
-    this.sendError = null;
-
-    const n = this.name.trim();
-    const em = this.email.trim();
-    const msg = this.message.trim();
-
-    // if (!n || n.length < 2 || !em || !EMAIL_REGEX.test(em) || !msg || msg.length < 20) {
-    //   this.status = this.i18n.t('contact.statusEmpty');
-    //   return;
-    // }
-
+  async onSubmit(event: Event): Promise<void> {
+    event.preventDefault();
     if (this.isLoading) return;
 
-    if (!EMAILJS_SERVICE_ID || !EMAILJS_TEMPLATE_ID || !EMAILJS_PUBLIC_KEY) {
-      console.error('EmailJS config manquante:', {
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        EMAILJS_PUBLIC_KEY,
-      });
-      this.sendError = this.i18n.t('contact.error');
-      this.status = this.sendError;
-      this.showNotification('error', this.sendError);
+    const name = this.name.trim();
+    const email = this.email.trim();
+    const project = this.project.trim();
+    const message = this.message.trim();
+
+    if (name.length < MIN_NAME_LENGTH || !EMAIL_REGEX.test(email) || message.length < MIN_MESSAGE_LENGTH) {
+      this.report('error', 'contact.statusEmpty');
       return;
     }
 
     this.isLoading = true;
-    this.status = this.i18n.t('contact.statusOpening');
-
-    const proj = this.project.trim();
-
-    const templateParams: Record<string, string> = {
-      name: proj ? `${n} (${proj})` : n,
-      email: em,
-      contact: '—',
-      subject: proj || this.i18n.t('contact.subjectPrefix') + n,
-      message: msg,
-    };
+    this.hasError = false;
+    this.statusKey = 'contact.statusOpening';
 
     try {
       await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        templateParams,
-        EMAILJS_PUBLIC_KEY,
+        environments.EMAILJS_SERVICE_ID,
+        environments.EMAILJS_TEMPLATE_ID,
+        {
+          name: project ? `${name} (${project})` : name,
+          email,
+          contact: '—',
+          subject: project || this.i18n.t('contact.subjectPrefix') + name,
+          message
+        },
+        environments.EMAILJS_PUBLIC_KEY
       );
-      this.isSubmitted = true;
-      this.status = this.i18n.t('contact.statusSent');
-      this.showNotification('success', this.i18n.t('contact.statusSent'));
+      this.report('success', 'contact.statusSent');
       this.resetForm();
-    } catch (err: any) {
-      console.error('EmailJS error:', err?.status, err?.text ?? err);
-      this.sendError = this.i18n.t('contact.error');
-      this.status = this.sendError;
-      this.showNotification('error', this.sendError);
+    } catch (error) {
+      console.error('EmailJS error:', error);
+      this.report('error', 'contact.error');
     } finally {
       this.isLoading = false;
     }
   }
 
   dismissNotification(): void {
-    if (this.notificationTimeout) {
-      clearTimeout(this.notificationTimeout);
-      this.notificationTimeout = null;
-    }
+    clearTimeout(this.notificationTimeout);
     this.notification = null;
   }
 
-  private showNotification(type: 'success' | 'error', message: string): void {
-    this.notification = { type, message };
+  ngOnDestroy(): void {
+    clearTimeout(this.notificationTimeout);
+  }
 
-    if (this.notificationTimeout) {
-      clearTimeout(this.notificationTimeout);
-    }
-    this.notificationTimeout = setTimeout(() => {
-      this.notification = null;
-      this.notificationTimeout = null;
-    }, 5000);
+  private report(type: NotificationType, key: string): void {
+    this.hasError = type === 'error';
+    this.statusKey = key;
+    this.dismissNotification();
+    this.notification = { type, key };
+    this.notificationTimeout = setTimeout(() => (this.notification = null), NOTIFICATION_MS);
   }
 
   private resetForm(): void {

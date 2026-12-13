@@ -2,6 +2,8 @@ import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ThreeSceneService } from './three-scene.service';
+import { isSmallViewport, isTouchDevice, prefersReducedMotion } from '../utils/dom';
+import { makeFloatingTilt, makeMagnetic } from '../animations/hover-effects';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,7 +12,7 @@ export class ScrollAnimationsService implements OnDestroy {
   private prefersReducedMotion = false;
   private isMobile = false;
   private isTouch = false;
-  private magneticCleanup: (() => void)[] = [];
+  private hoverCleanup: (() => void)[] = [];
   private revealObserver?: IntersectionObserver;
 
   constructor(
@@ -19,20 +21,18 @@ export class ScrollAnimationsService implements OnDestroy {
   ) {}
 
   init(): void {
-    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.isMobile = window.innerWidth < 900;
-    this.isTouch = 'ontouchstart' in window;
+    this.prefersReducedMotion = prefersReducedMotion();
+    this.isMobile = isSmallViewport();
+    this.isTouch = isTouchDevice();
 
     this.ngZone.runOutsideAngular(() => {
       this.initNavbar();
-      this.initHeroIntro();
       this.initHeroScroll();
       this.initReveals();
       this.initGlobalParallax();
       this.initShowroom();
       this.initMagneticButtons();
       this.initStackInteractions();
-      this.initProjectInteractions();
       this.initExperienceTimeline();
       this.initStatsCounters();
       this.initWhyCards();
@@ -46,9 +46,7 @@ export class ScrollAnimationsService implements OnDestroy {
       // made several sections appear to reveal all at once on refresh.
       // Refresh again once everything has actually settled.
       window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
-      if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
-        (document as any).fonts.ready.then(() => ScrollTrigger.refresh());
-      }
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
     });
   }
 
@@ -93,10 +91,6 @@ export class ScrollAnimationsService implements OnDestroy {
       .fromTo('.hero-actions', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 0.85)
       .fromTo('.scroll-indicator', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 1)
       .fromTo('.hero-tagline', { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.7 }, 0.34);
-  }
-
-  private initHeroIntro(): void {
-    // Actual intro is triggered after loader completes via playHeroIntro()
   }
 
   private initHeroScroll(): void {
@@ -185,95 +179,31 @@ export class ScrollAnimationsService implements OnDestroy {
 
   private initMagneticButtons(): void {
     if (this.isTouch || this.prefersReducedMotion) return;
-    document.querySelectorAll('.btn').forEach((btn) => {
-      const el = btn as HTMLElement;
-      el.classList.add('magnetic');
-      const onMove = (e: MouseEvent) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.35;
-        const y = (e.clientY - r.top - r.height / 2) * 0.5;
-        gsap.to(el, { x, y, duration: 0.5, ease: 'power3.out' });
-      };
-      const onLeave = () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1,.4)' });
-      };
-      el.addEventListener('mousemove', onMove);
-      el.addEventListener('mouseleave', onLeave);
-      this.magneticCleanup.push(() => {
-        el.removeEventListener('mousemove', onMove);
-        el.removeEventListener('mouseleave', onLeave);
-      });
-    });
+    document.querySelectorAll<HTMLElement>('.btn').forEach((btn) => this.hoverCleanup.push(makeMagnetic(btn)));
   }
 
   private initStackInteractions(): void {
     gsap.utils.toArray<HTMLElement>('.stack-card').forEach((card, i) => {
-      gsap.fromTo(
+      this.revealOnScroll(
         card,
         { opacity: 0, y: 50, rotateX: 12, rotateY: -6, transformPerspective: 800 },
-        {
-          opacity: 1,
-          y: 0,
-          rotateX: 0,
-          rotateY: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          delay: (i % 6) * 0.06,
-          scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' }
-        }
+        { opacity: 1, y: 0, rotateX: 0, rotateY: 0, duration: 0.8, ease: 'power3.out', delay: (i % 6) * 0.06 },
+        'top 90%'
       );
-
       if (!this.prefersReducedMotion && !this.isMobile) {
-        const amp = parseFloat(card.dataset['float'] || '5');
-        gsap.to(card, {
-          y: `+=${amp}`,
-          duration: 2.4 + Math.random() * 1.4,
-          yoyo: true,
-          repeat: -1,
-          ease: 'sine.inOut',
-          delay: Math.random()
-        });
-
-        card.addEventListener('mousemove', (e) => {
-          const r = card.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width - 0.5;
-          const py = (e.clientY - r.top) / r.height - 0.5;
-          gsap.to(card, { rotateY: px * 10, rotateX: -py * 10, duration: 0.4, ease: 'power2.out' });
-        });
-        card.addEventListener('mouseleave', () => {
-          gsap.to(card, { rotateY: 0, rotateX: 0, duration: 0.6, ease: 'power3.out' });
-        });
+        this.hoverCleanup.push(makeFloatingTilt(card));
       }
     });
-  }
-
-  private initProjectInteractions(): void {
-    // Intentionally a no-op now. The Projects section runs its own
-    // pinned/scrubbed GSAP ScrollTrigger timeline (see ProjectsComponent)
-    // that fully owns opacity, scale, y and rotate for `.project-card`.
-    // Having this service animate the same properties on the same
-    // elements created two competing GSAP contexts — that fight was a
-    // major source of cards appearing to flash/reveal all at once.
-    // If you want a hover tilt back on top of the cinematic scroll
-    // sequence, add it inside ProjectsComponent instead, scoped to
-    // only rotateY/rotateX so it can't stomp on the pinned timeline's
-    // opacity/scale/y values.
   }
 
   private initExperienceTimeline(): void {
     gsap.utils.toArray<HTMLElement>('.timeline-item').forEach((item, i) => {
       const fromX = i % 2 === 0 ? -40 : 40;
-      gsap.fromTo(
+      this.revealOnScroll(
         item,
         { opacity: 0, x: this.isMobile ? 0 : fromX, y: this.isMobile ? 30 : 0 },
-        {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: item, start: 'top 85%', toggleActions: 'play none none none' }
-        }
+        { opacity: 1, x: 0, y: 0, duration: 0.9, ease: 'power3.out' },
+        'top 85%'
       );
     });
 
@@ -285,7 +215,7 @@ export class ScrollAnimationsService implements OnDestroy {
   }
 
   private initStatsCounters(): void {
-    document.querySelectorAll('.stat-cell').forEach((cell) => {
+    document.querySelectorAll<HTMLElement>('.stat-cell').forEach((cell) => {
       const numEl = cell.querySelector('.stat-num') as HTMLElement;
       if (!numEl) return;
       const span = numEl.querySelector('span');
@@ -332,35 +262,31 @@ export class ScrollAnimationsService implements OnDestroy {
 
   private initWhyCards(): void {
     gsap.utils.toArray<HTMLElement>('.why-card').forEach((card, i) => {
-      gsap.fromTo(
+      this.revealOnScroll(
         card,
         { opacity: 0, y: 70, rotateX: 14, transformPerspective: 800 },
-        {
-          opacity: 1,
-          y: 0,
-          rotateX: 0,
-          duration: 0.85,
-          ease: 'power3.out',
-          delay: i * 0.08,
-          scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
-        }
+        { opacity: 1, y: 0, rotateX: 0, duration: 0.85, ease: 'power3.out', delay: i * 0.08 },
+        'top 88%'
       );
     });
   }
 
   private initServiceRows(): void {
     gsap.utils.toArray<HTMLElement>('.service-row').forEach((row) => {
-      gsap.fromTo(
-        row,
-        { opacity: 0, y: 24 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.7,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: row, start: 'top 92%', toggleActions: 'play none none none' }
-        }
-      );
+      this.revealOnScroll(row, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 'top 92%');
+    });
+  }
+
+  private revealOnScroll(
+    element: Element,
+    from: gsap.TweenVars,
+    to: gsap.TweenVars,
+    start: string,
+    onEnter?: () => void
+  ): void {
+    gsap.fromTo(element, from, {
+      ...to,
+      scrollTrigger: { trigger: element, start, toggleActions: 'play none none none', onEnter }
     });
   }
 
@@ -369,7 +295,7 @@ export class ScrollAnimationsService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.magneticCleanup.forEach((fn) => fn());
+    this.hoverCleanup.forEach((fn) => fn());
     this.revealObserver?.disconnect();
     ScrollTrigger.getAll().forEach((t) => t.kill());
   }
